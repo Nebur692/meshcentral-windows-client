@@ -36,11 +36,14 @@ public class Phase9IntegrationTests(ITestOutputHelper output)
     }
 
     /// <summary>What the device's chat page does. / Lo que hace la página de chat del equipo.</summary>
-    private static async Task<ClientWebSocket> Person(string nodeId, string userId)
+    // Since MeshCentral 1.3.3 the page comes with a pass (rauth) and the relay turns away whoever has none.
+    // Desde MeshCentral 1.3.3 la página lleva un pase (rauth) y el relé echa a quien no lo trae.
+    private static async Task<ClientWebSocket> Person(MeshServerSession s, string nodeId)
     {
         var ws = new ClientWebSocket();
         ws.Options.RemoteCertificateValidationCallback = new CertificateTrust(Env("MESHTEST_CERT_SHA256")).Validate;
-        var url = new Uri(Server.BaseUri.ToString().Replace("https://", "wss://", StringComparison.Ordinal) + "meshrelay.ashx?id=" + Uri.EscapeDataString($"meshmessenger/{nodeId}/{userId}"));
+        var url = new Uri(Server.BaseUri.ToString().Replace("https://", "wss://", StringComparison.Ordinal) + "meshrelay.ashx?id=" + Uri.EscapeDataString($"meshmessenger/{nodeId}/{s.User.Id}")
+            + "&rauth=" + Uri.EscapeDataString((await s.GetRelayCookiesAsync()).RelayCookie));
         await ws.ConnectAsync(url, CancellationToken.None);
         return ws;
     }
@@ -74,7 +77,7 @@ public class Phase9IntegrationTests(ITestOutputHelper output)
         Assert.True(chat.IsOpen);
         Assert.False(chat.Joined);
         Assert.False(await chat.SayAsync("antes"), "nothing can be sent before the person is in");
-        using var person = await Person(d.Id, s.User.Id);
+        using var person = await Person(s, d.Id);
         Assert.IsType<ChatEvent.Joined>(await Next(chat));
         Assert.Contains(await Heard(person), new[] { "c", "cr" });
         Assert.True(await chat.SayAsync("Hola, soy el técnico: ñ, á, €"));

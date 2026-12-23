@@ -124,12 +124,16 @@ public sealed class Phase9Tests : IDisposable
         WaitFor(() => list.FindFirstDescendant(cf => cf.ByControlType(ControlType.ListItem).Or(cf.ByControlType(ControlType.DataItem)).And(cf.ByName(name))), $"\"{name}\" in {list.AutomationId}");
 
     /// <summary>What the device's chat page does: it joins the relay at the same id. / Lo que hace la página de chat del equipo.</summary>
+    // Since MeshCentral 1.3.3 the page comes with a pass (rauth) and the relay turns away whoever has none.
+    // Desde MeshCentral 1.3.3 la página lleva un pase (rauth) y el relé echa a quien no lo trae.
     private static async Task<ClientWebSocket> Person(string nodeId)
     {
+        string pass;
+        await using (var s = await Server()) pass = (await s.GetRelayCookiesAsync()).RelayCookie;
         var ws = new ClientWebSocket();
         ws.Options.RemoteCertificateValidationCallback = (_, cert, _, _) =>
             cert is not null && Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(cert.GetRawCertData())).Equals(Env("MESHUI_CERT_SHA256"), StringComparison.OrdinalIgnoreCase);
-        await ws.ConnectAsync(new Uri($"wss://{Env("MESHUI_SERVER")}/meshrelay.ashx?id={Uri.EscapeDataString($"meshmessenger/{nodeId}/user//admin")}"), CancellationToken.None);
+        await ws.ConnectAsync(new Uri($"wss://{Env("MESHUI_SERVER")}/meshrelay.ashx?id={Uri.EscapeDataString($"meshmessenger/{nodeId}/user//admin")}&rauth={Uri.EscapeDataString(pass)}"), CancellationToken.None);
         return ws;
     }
 
