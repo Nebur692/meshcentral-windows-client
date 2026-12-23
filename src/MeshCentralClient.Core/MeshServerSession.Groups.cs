@@ -245,6 +245,25 @@ public sealed partial class MeshServerSession
         return url.StartsWith('/') ? new Uri(Server.BaseUri, url.TrimStart('/')).ToString() : url;
     }
 
+    /// <summary>
+    /// The link that adds an Android phone to the group: what the website draws as a QR code in "Add Agent" and on its
+    /// invitation page (server, hash of its agent certificate, group). It never expires.
+    /// El enlace que añade un móvil Android al grupo: lo que la web pinta como código QR en «Add Agent» y en su página de
+    /// invitación (servidor, huella de su certificado de agentes, grupo). No caduca.
+    /// </summary>
+    public string AndroidPairingLink(DeviceGroup group)
+    {
+        if (!GroupAbilitiesOn(group).AddDevices) throw GroupDenied("grupos/invitar-agente/no-autorizado", "add devices to this device group");
+        return AndroidPairingLink(ServerInfo, group.Id);
+    }
+
+    internal static string AndroidPairingLink(ServerInfo server, string groupId)
+    {
+        if (server.AndroidAgentUrl is not { } url || !url.StartsWith("mc://", StringComparison.Ordinal) || url.Contains(',') || string.IsNullOrEmpty(server.AgentCertHash))
+            throw new MeshClientException(MeshFailure.UnexpectedResponse, "grupos/invitar-agente/respuesta-ilegible", "The server did not send what an Android phone needs to pair (magenturl, agentCertHash).");
+        return $"{url},{server.AgentCertHash},{ShortGroupId(groupId)}";
+    }
+
     /// <summary>The download of the Windows agent with this group built in (what the website's "Add Agent" gives).
     /// La descarga del agente de Windows con este grupo dentro (lo que da «Add Agent» en la web).</summary>
     public Uri AgentDownloadUri(DeviceGroup group, AgentPlatform platform, AgentInstallMode mode = AgentInstallMode.BackgroundAndInteractive) =>

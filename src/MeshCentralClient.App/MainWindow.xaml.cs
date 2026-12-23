@@ -1163,6 +1163,19 @@ public partial class MainWindow : Window
         w.Show();
     }
 
+    private AddDeviceWindow? _addDeviceWindow;
+
+    private void AddDevice_Click(object sender, RoutedEventArgs e)
+    {
+        if (_session is not { } s) return;
+        if (_addDeviceWindow is { IsLoaded: true }) { _addDeviceWindow.Activate(); return; }
+        // The group of the chosen device, if any, comes picked. / El grupo del equipo elegido, si lo hay, viene ya puesto.
+        var w = _addDeviceWindow = new AddDeviceWindow(s, SelectedDevices().FirstOrDefault()?.GroupId, () => Groups_Click(this, new RoutedEventArgs())) { Owner = this };
+        _sessionWindows.Add(w);
+        w.Closed += (_, _) => { _sessionWindows.Remove(w); if (ReferenceEquals(_addDeviceWindow, w)) _addDeviceWindow = null; };
+        w.Show();
+    }
+
     private void Groups_Click(object sender, RoutedEventArgs e)
     {
         if (_session is not { } s) return;

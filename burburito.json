@@ -1194,6 +1194,16 @@
     {
       "modulo": "grupos",
       "accion": "invitar-agente",
+      "causa": "respuesta-ilegible",
+      "severidad": "aviso",
+      "actuar": false,
+      "titulo": "El servidor no dio los datos para añadir un móvil Android",
+      "explicacion": "El código QR se hace con la dirección para agentes y la huella de su certificado, y el servidor no mandó alguna de las dos: es una versión antigua de MeshCentral.",
+      "que_hacer": "Actualizar MeshCentral, o usar el enlace de invitación."
+    },
+    {
+      "modulo": "grupos",
+      "accion": "invitar-agente",
       "causa": "rechazo-remoto",
       "severidad": "aviso",
       "actuar": false,

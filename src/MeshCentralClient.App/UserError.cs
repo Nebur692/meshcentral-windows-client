@@ -34,6 +34,8 @@ public sealed record UserError(string Message, bool MustAct, string Footer, stri
             "El servidor (o el agente del grupo) no llega a este equipo: revisa su dirección y que el puerto esté abierto en él.", true),
         "redireccion/llevar-conexion/no-autorizado" => ("You do not have remote control on this device, which the server asks to connect to a device without an agent.",
             "No tienes control remoto en este equipo, que el servidor pide para conectar con un equipo sin agente.", true),
+        "grupos/invitar-agente/respuesta-ilegible" => ("This server does not give the code for Android phones: its MeshCentral is too old. Use the link to send.",
+            "Este servidor no da el código para móviles Android: su MeshCentral es demasiado antiguo. Usa el enlace para mandar.", true),
         _ => null,
     };
 

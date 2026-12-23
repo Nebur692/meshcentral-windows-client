@@ -124,6 +124,7 @@
                      Margin="12,0,0,0" VerticalAlignment="Center" />
         </Grid>
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="AddDeviceButton" Content="{app:T AddDeviceButton}" Click="AddDevice_Click" Margin="0,0,8,0" />
           <Button x:Name="GroupsButton" Content="{app:T GroupsButton}" Click="Groups_Click" Margin="0,0,8,0" />
           <Button x:Name="UsersButton" Content="{app:T UsersButton}" Click="Users_Click" Margin="0,0,8,0" />
           <Button x:Name="AccountButton" Content="{app:T AccountButton}" Click="Account_Click" Margin="0,0,8,0" />

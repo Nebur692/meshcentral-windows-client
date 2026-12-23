@@ -1,5 +1,5 @@
 {
-  "generado": "2026-11-18T08:24:26Z",
+  "generado": "2026-12-23T19:55:20Z",
   "aviso": "Generado por bin/burburito. No editar a mano: la fuente de verdad es el burburito.json de al lado.",
   "proyecto": {
     "id": 35,
@@ -912,6 +912,12 @@
       "severidad": "aviso",
       "actuar": false,
       "titulo": "El servidor no creó el enlace de invitación"
+    },
+    "grupos/invitar-agente/respuesta-ilegible": {
+      "codigo": "035-010-505-022",
+      "severidad": "aviso",
+      "actuar": false,
+      "titulo": "El servidor no dio los datos para añadir un móvil Android"
     },
     "grupos/invitar-agente/no-autorizado": {
       "codigo": "035-010-505-046",

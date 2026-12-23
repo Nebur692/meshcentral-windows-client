@@ -211,6 +211,29 @@ public sealed class GroupsTests : IDisposable
         Assert.False(File.Exists(file + ".part"));
         Shot("agent-saved");
 
+        // 4b. The same from the device list: the group, then what to add; the phone's code is the server's own.
+        //     Lo mismo desde la lista de equipos: el grupo y luego qué añadir; el código del móvil es el del propio servidor.
+        Id(win, "AddDeviceButton").AsButton().Invoke();
+        var add = Anywhere("AddDeviceWindow");
+        Id(add, "AddDeviceGroup").AsComboBox().Select(_name);
+        Until(() => Id(add, "DownloadAgentButton").IsEnabled, "the Windows agent offered");
+        Shot("add-windows");
+        Id(add, "AddLinux").AsRadioButton().Click();
+        Until(() => Id(add, "LinuxCommandBox").AsTextBox().Text.Contains("meshinstall.sh"), "the Linux command");
+        Id(add, "AddAndroid").AsRadioButton().Click();
+        Id(add, "AndroidQr");
+        await using (var s = await Server())
+        {
+            var link = s.AndroidPairingLink(s.Groups.Single(g => g.Name == _name));
+            Until(() => Id(add, "AndroidLinkBox").AsTextBox().Text == link, "the phone's link", () => Id(add, "AndroidLinkBox").AsTextBox().Text);
+        }
+        Shot("add-android");
+        Id(add, "AddLink").AsRadioButton().Click();
+        Id(add, "CreateInviteButton").AsButton().Invoke();
+        Until(() => Id(add, "InviteLinkBox").AsTextBox().Text.Contains("/agentinvite?c="), "the link to send", () => Id(add, "InviteLinkBox").AsTextBox().Text);
+        Shot("add-link");
+        add.AsWindow().Close();
+
         // 5. This machine into the group and back: the list moves it under the new header, the server agrees, and it stays online.
         //    Esta máquina al grupo y de vuelta: la lista la pasa bajo la cabecera nueva, el servidor lo confirma y sigue conectada.
         win.SetForeground();

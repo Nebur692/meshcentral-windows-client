@@ -207,6 +207,18 @@ public static class L
         ["ColTags"] = ("Tags", "Etiquetas"),
 
         // Device groups / Grupos de equipos
+        ["AddDeviceButton"] = ("Add device…", "Añadir equipo…"),
+        ["AddDeviceTitle"] = ("Add a device", "Añadir un equipo"),
+        ["AddDeviceGroup"] = ("Group", "Grupo"),
+        ["AddDeviceWhat"] = ("What do you want to add?", "¿Qué quieres añadir?"),
+        ["AddLinux"] = ("Linux, BSD or macOS", "Linux, BSD o macOS"),
+        ["AddAndroid"] = ("Android phone or tablet", "Móvil o tableta Android"),
+        ["AddLink"] = ("A link to send", "Un enlace para mandar"),
+        ["AddNoGroup"] = ("There is no group you can add devices to. Create one first.", "No hay ningún grupo al que puedas añadir equipos. Crea uno primero."),
+        ["AddLocalText"] = ("The devices of this group have no agent: they are added by their address.", "Los equipos de este grupo no llevan agente: se añaden por su dirección."),
+        ["AndroidLabel"] = ("Android: on the phone to add, open the MeshCentral agent app and scan this code. Or send it the link and open it there.", "Android: en el móvil que quieres añadir, abre la app del agente de MeshCentral y escanea este código. O mándale el enlace y ábrelo allí."),
+        ["AndroidCareful"] = ("It does not expire: whoever has it can add phones to this group. Give it only to people you trust.", "No caduca: quien lo tenga puede añadir móviles a este grupo. Dáselo solo a gente de confianza."),
+        ["AndroidQr"] = ("QR code to add an Android phone to {0}", "Código QR para añadir un móvil Android a {0}"),
         ["GroupsButton"] = ("Device groups", "Grupos de equipos"),
         ["GroupsTitle"] = ("Device groups — {0}", "Grupos de equipos — {0}"),
         ["NewGroup"] = ("New group…", "Grupo nuevo…"),

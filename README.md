@@ -66,8 +66,9 @@ official website and `meshctrl`, so it works with **any** MeshCentral installati
   device's output. Only what the account is allowed to do is offered.
 - **Device groups**: create, rename and delete them; give other accounts rights on a group (every right of the
   website, as checkboxes), change them or take them away; **move devices** between groups; and add new devices with an
-  **invitation link** (a public page with the installers), the **Windows agent** with the group built in, or the
-  **Linux / macOS command**. Changes made anywhere else appear at once.
+  **invitation link** (a public page with the installers), the **Windows agent** with the group built in, the
+  **Linux / macOS command**, or a **QR code for Android phones and tablets**: here or with **"Add device…"** on the device
+  list. Changes made anywhere else appear at once.
 - **Users** (for administrators): create accounts, change their email, name and server rights, set their password, lock
   and delete them; **user groups** with their members, and rights on device groups for a whole user group.
 - **My account**: change the password, add an **authenticator app** (QR code), backup codes, see and remove security
@@ -191,8 +192,9 @@ web oficial y `meshctrl`, así que funciona con **cualquier** instalación de Me
   PowerShell o sh con la salida de cada equipo. Solo se ofrece lo que la cuenta tiene permiso para hacer.
 - **Grupos de equipos**: crearlos, renombrarlos y borrarlos; dar permisos en un grupo a otras cuentas (todos los de la
   web, como casillas), cambiarlos o quitarlos; **mover equipos** de un grupo a otro; y añadir equipos nuevos con un
-  **enlace de invitación** (una página pública con los instaladores), el **agente de Windows** con el grupo dentro o la
-  **orden de Linux / macOS**. Lo que se cambie en otro sitio aparece al momento.
+  **enlace de invitación** (una página pública con los instaladores), el **agente de Windows** con el grupo dentro, la
+  **orden de Linux / macOS** o un **código QR para móviles y tabletas Android**: aquí o con **«Añadir equipo…»** en la lista
+  de equipos. Lo que se cambie en otro sitio aparece al momento.
 - **Usuarios** (para administradores): crear cuentas, cambiarles el correo, el nombre y los permisos de servidor,
   ponerles contraseña, bloquearlas y borrarlas; **grupos de usuarios** con sus miembros, y permisos en grupos de equipos
   para todo un grupo de usuarios.

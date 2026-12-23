@@ -51,27 +51,11 @@ public sealed class GroupsWindow : Window
     private readonly Button _addUserGroup = new() { Content = L.T("AddUserGroup"), MinWidth = 150, Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _changeRights = new() { Content = L.T("ChangeRights"), MinWidth = 120, Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _removeUser = new() { Content = L.T("RemoveUser"), MinWidth = 90 };
-    private readonly StackPanel _addPanel = new();
+    private readonly AddDevicePanel _addPanel;
     private readonly TextBlock _cannotAdd = new() { Text = L.T("CannotAddDevices"), Opacity = 0.65 };
     private readonly Button _addLocal = new() { Content = L.T("LocalAdd"), MinWidth = 140, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
-    private readonly ComboBox _mode = new() { MinWidth = 260 };
-    private readonly ComboBox _expiry = new() { MinWidth = 120, Margin = new Thickness(8, 0, 8, 0) };
-    private readonly Button _createInvite = new() { Content = L.T("CreateInvite"), MinWidth = 110 };
-    private readonly TextBox _invite = new() { IsReadOnly = true, Margin = new Thickness(0, 6, 8, 0) };
-    private readonly Button _copyInvite = new() { Content = L.T("CopyLink"), MinWidth = 80, Margin = new Thickness(0, 6, 0, 0), IsEnabled = false };
-    private readonly ComboBox _platform = new() { MinWidth = 200, Margin = new Thickness(0, 0, 8, 0) };
-    private readonly Button _download = new() { Content = L.T("DownloadAgent"), MinWidth = 110 };
-    private readonly TextBox _linux = new() { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontFamily = new FontFamily("Cascadia Mono, Consolas"), Margin = new Thickness(0, 4, 8, 0), MaxHeight = 90, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-    private readonly Button _copyLinux = new() { Content = L.T("CopyLink"), MinWidth = 80, Margin = new Thickness(0, 4, 0, 0), VerticalAlignment = VerticalAlignment.Top };
     private readonly TextBlock _status = new() { Margin = new Thickness(16, 6, 16, 10), TextTrimming = TextTrimming.CharacterEllipsis, Opacity = 0.85 };
     private string? _selectId;
-    private string? _inviteFor;
-
-    private static readonly (int Hours, string Key)[] Expiries = { (1, "Expire1h"), (8, "Expire8h"), (24, "Expire1d"), (168, "Expire1w"), (720, "Expire30d") };
-    private static readonly (AgentPlatform Platform, string Key, string File)[] Platforms =
-        { (AgentPlatform.Windows64, "Windows64", "meshagent64"), (AgentPlatform.WindowsArm64, "WindowsArm64", "meshagentarm64"), (AgentPlatform.Windows32, "Windows32", "meshagent32") };
-    private static readonly (AgentInstallMode Mode, string Key)[] Modes =
-        { (AgentInstallMode.BackgroundAndInteractive, "InstallBoth"), (AgentInstallMode.BackgroundOnly, "InstallBackground"), (AgentInstallMode.InteractiveOnly, "InstallInteractive") };
 
     /// <param name="deviceCount">How many devices of the list are in a group, for the delete warning. / Cuántos equipos de la lista hay en un grupo.</param>
     private readonly Func<string, string> _relayName;
@@ -82,6 +66,7 @@ public sealed class GroupsWindow : Window
         _session = session;
         _deviceCount = deviceCount;
         _relayName = deviceName ?? (id => id);
+        _addPanel = new AddDevicePanel(session, Run, text => _status.Text = text);
         Title = L.F("GroupsTitle", string.IsNullOrEmpty(session.ServerInfo.Name) ? session.Server.Host : session.ServerInfo.Name);
         // Never taller or wider than the screen's work area: on 1024×768 the title bar went off the top (CI screenshot 08-11).
         // Nunca más alta ni ancha que la zona útil de la pantalla: en 1024×768 la barra de título se salía por arriba.
@@ -92,19 +77,8 @@ public sealed class GroupsWindow : Window
         {
             (this, "GroupsWindow"), (_groups, "GroupList"), (_new, "NewGroupButton"), (_edit, "EditGroupButton"), (_delete, "DeleteGroupButton"), (_settings, "GroupSettingsButton"), (_summary, "GroupSettingsSummary"), (_addLocal, "AddLocalDeviceButton"),
             (_name, "GroupNameText"), (_desc, "GroupDescText"), (_members, "MemberList"), (_addUsers, "AddUsersButton"), (_addUserGroup, "AddUserGroupButton"), (_changeRights, "ChangeRightsButton"),
-            (_removeUser, "RemoveUserButton"), (_mode, "InstallMode"), (_expiry, "InviteExpiry"), (_createInvite, "CreateInviteButton"), (_invite, "InviteLinkBox"),
-            (_copyInvite, "CopyInviteButton"), (_platform, "AgentPlatform"), (_download, "DownloadAgentButton"), (_linux, "LinuxCommandBox"),
-            (_copyLinux, "CopyLinuxButton"), (_status, "GroupsStatus"),
+            (_removeUser, "RemoveUserButton"), (_status, "GroupsStatus"),
         }) AP.SetAutomationId(e, id);
-        AP.SetName(_invite, L.T("InviteLabel"));
-        AP.SetName(_linux, L.T("LinuxLabel"));
-
-        foreach (var x in Expiries) _expiry.Items.Add(L.T(x.Key));
-        _expiry.SelectedIndex = 2;
-        foreach (var x in Platforms) _platform.Items.Add(L.T(x.Key));
-        _platform.SelectedIndex = 0;
-        foreach (var x in Modes) _mode.Items.Add(L.T(x.Key));
-        _mode.SelectedIndex = 0;
 
         var grid = new GridView();
         grid.Columns.Add(new GridViewColumn { Header = L.T("ColUser"), Width = 220, DisplayMemberBinding = new Binding(nameof(MemberItem.Name)) });
@@ -120,7 +94,6 @@ public sealed class GroupsWindow : Window
         // Right: the chosen group. / Derecha: el grupo elegido.
         static TextBlock Section(string key) => new() { Text = L.T(key), FontWeight = FontWeights.SemiBold, FontSize = 15, Margin = new Thickness(0, 20, 0, 2) };
         static StackPanel Row(params UIElement[] items) { var p = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0) }; foreach (var i in items) p.Children.Add(i); return p; }
-        static DockPanel Stretch(UIElement main, UIElement right) { var d = new DockPanel(); DockPanel.SetDock(right, Dock.Right); d.Children.Add(right); d.Children.Add(main); return d; }
         _detail.Children.Add(_name);
         _detail.Children.Add(_desc);
         _detail.Children.Add(_facts);
@@ -133,14 +106,6 @@ public sealed class GroupsWindow : Window
         _detail.Children.Add(Section("AddDevicesSection"));
         _detail.Children.Add(_cannotAdd);
         _detail.Children.Add(_addLocal);
-        _addPanel.Children.Add(Row(new TextBlock { Text = L.T("InstallMode"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) }, _mode));
-        _addPanel.Children.Add(new TextBlock { Text = L.T("InviteLabel"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0) });
-        _addPanel.Children.Add(Row(new TextBlock { Text = L.T("InviteExpiry"), VerticalAlignment = VerticalAlignment.Center }, _expiry, _createInvite));
-        _addPanel.Children.Add(Stretch(_invite, _copyInvite));
-        _addPanel.Children.Add(new TextBlock { Text = L.T("WindowsAgentLabel"), Margin = new Thickness(0, 14, 0, 0) });
-        _addPanel.Children.Add(Row(_platform, _download));
-        _addPanel.Children.Add(new TextBlock { Text = L.T("LinuxLabel"), Margin = new Thickness(0, 14, 0, 0) });
-        _addPanel.Children.Add(Stretch(_linux, _copyLinux));
         _detail.Children.Add(_addPanel);
 
         var right = new Grid();
@@ -169,13 +134,6 @@ public sealed class GroupsWindow : Window
         _addUserGroup.Click += async (_, _) => await AddUserGroup();
         _changeRights.Click += async (_, _) => await ChangeRights();
         _removeUser.Click += async (_, _) => await RemoveUser();
-        _createInvite.Click += async (_, _) => await CreateInvite();
-        _copyInvite.Click += (_, _) => Copy(_invite.Text);
-        _copyLinux.Click += (_, _) => Copy(_linux.Text);
-        _download.Click += async (_, _) => await Download();
-        // A new choice makes a new link. / Otra elección hace otro enlace.
-        _expiry.SelectionChanged += (_, _) => ClearInvite();
-        _mode.SelectionChanged += (_, _) => ClearInvite();
 
         EventHandler<GroupChangedEventArgs> live = (_, _) => Dispatcher.BeginInvoke(Refresh);
         session.GroupChanged += live;
@@ -232,8 +190,7 @@ public sealed class GroupsWindow : Window
         var addLocal = _session.CanAddLocalDevice(g);
         _addLocal.Visibility = addLocal ? Visibility.Visible : Visibility.Collapsed;
         _cannotAdd.Visibility = can.AddDevices || addLocal ? Visibility.Collapsed : Visibility.Visible;
-        if (can.AddDevices) _linux.Text = _session.LinuxInstallCommand(g);
-        if (_inviteFor != g.Id) ClearInvite();
+        if (can.AddDevices) _addPanel.Show(g);
     }
 
     private void UpdateMemberButtons()
@@ -245,14 +202,6 @@ public sealed class GroupsWindow : Window
                  && (m.Rights != 0xFFFFFFFF || _session.GroupAbilitiesOn(g).Delete);
         _changeRights.IsEnabled = ok;
         _removeUser.IsEnabled = ok;
-    }
-
-    private void ClearInvite() { _invite.Text = ""; _copyInvite.IsEnabled = false; _inviteFor = null; }
-
-    private void Copy(string text)
-    {
-        if (text.Length == 0) return;
-        try { Clipboard.SetText(text); _status.Text = L.T("LinkCopied"); } catch (Exception) { }
     }
 
     /// <summary>Runs a request; its error goes to the error window with the burburito code. / Hace una petición; su error va a la ventana de error.</summary>
@@ -354,38 +303,6 @@ public sealed class GroupsWindow : Window
         return L.F("UserRemoved", m.Name);
     });
 
-    private Task CreateInvite() => Run(async () =>
-    {
-        if (Selected is not { } g) return null;
-        var link = await _session.CreateInviteLinkAsync(g, Expiries[Math.Max(0, _expiry.SelectedIndex)].Hours, Modes[Math.Max(0, _mode.SelectedIndex)].Mode);
-        _invite.Text = link;
-        _inviteFor = g.Id;
-        _copyInvite.IsEnabled = true;
-        return null;
-    });
-
-    private Task Download() => Run(async () =>
-    {
-        if (Selected is not { } g) return null;
-        var p = Platforms[Math.Max(0, _platform.SelectedIndex)];
-        // The website's file name, without the characters Windows does not allow. / El nombre de la web, sin lo que Windows no admite.
-        var safe = string.Concat(g.Name.Where(c => !Path.GetInvalidFileNameChars().Contains(c) && c is not ' ' and not '\''));
-        var dialog = new Microsoft.Win32.SaveFileDialog { FileName = $"{p.File}-{safe}.exe", DefaultExt = ".exe", Filter = "Windows (*.exe)|*.exe" };
-        if (dialog.ShowDialog(this) != true) return null;
-        var target = dialog.FileName;
-        var part = target + ".part";
-        _status.Text = L.F("Downloading", Path.GetFileName(target), "");
-        long bytes;
-        try
-        {
-            // Written aside and renamed at the end: a cut never leaves a broken agent under the real name.
-            // Se escribe aparte y se renombra al final: un corte nunca deja un agente roto con el nombre bueno.
-            await using (var file = File.Create(part)) bytes = await _session.DownloadAgentAsync(g, p.Platform, Modes[Math.Max(0, _mode.SelectedIndex)].Mode, file);
-            File.Move(part, target, overwrite: true);
-        }
-        finally { try { File.Delete(part); } catch (IOException) { } }
-        return L.F("AgentSaved", target, bytes / 1024);
-    });
 }
 
 /// <summary>A device without an agent: its name, the address the server reaches it at, and its system.

@@ -153,6 +153,8 @@ public class GroupsIntegrationTests(ITestOutputHelper output)
         Assert.Contains("/agentinvite?c=", link, StringComparison.Ordinal);
         var page = await http.GetStringAsync(link);
         Assert.Contains(Uri.EscapeDataString(g.Name), page, StringComparison.Ordinal);
+        // The code for Android phones is the very one the server draws there. / El código para móviles Android es el mismo que pinta ahí el servidor.
+        Assert.Contains(s.AndroidPairingLink(g), page, StringComparison.Ordinal);
 
         // The Windows agent the server gives carries THIS group inside (MeshID in its embedded settings).
         // El agente de Windows que da el servidor lleva ESTE grupo dentro (MeshID en sus ajustes incrustados).
@@ -175,5 +177,6 @@ public class GroupsIntegrationTests(ITestOutputHelper output)
         Assert.False(u.GroupAbilitiesOn(g).AddDevices);
         var e = await Assert.ThrowsAsync<MeshClientException>(() => u.DownloadAgentAsync(g, AgentPlatform.Windows64, AgentInstallMode.BackgroundOnly, Stream.Null));
         Assert.Equal("grupos/descargar/no-autorizado", e.BurburitoKey);
+        Assert.Equal("grupos/invitar-agente/no-autorizado", Assert.Throws<MeshClientException>(() => u.AndroidPairingLink(g)).BurburitoKey);
     }
 }

@@ -9,7 +9,14 @@ public sealed record ServerInfo(string Name, string Domain, string? Version)
     {
         ManageAllDeviceGroups = o.Bool("manageAllDeviceGroups"), Features = o.Long("features") ?? 0, Features2 = o.Long("features2") ?? 0,
         ForcedConsent = (int)(o.Long("consent") ?? 0), GroupsChooseRecording = o.Long("devGroupSessionRecording") == 1,
+        AndroidAgentUrl = o.Str("magenturl"), AgentCertHash = o.Str("agentCertHash"),
     };
+
+    /// <summary>Where an Android agent finds this server ("mc://host…"). / Dónde encuentra este servidor un agente de Android.</summary>
+    public string? AndroidAgentUrl { get; init; }
+
+    /// <summary>The hash of the certificate the server shows its agents. / La huella del certificado que el servidor enseña a sus agentes.</summary>
+    public string? AgentCertHash { get; init; }
 
     /// <summary>Consent the server forces on every group (userConsentFlags). / Consentimiento que impone el servidor a todos los grupos.</summary>
     public int ForcedConsent { get; init; }
