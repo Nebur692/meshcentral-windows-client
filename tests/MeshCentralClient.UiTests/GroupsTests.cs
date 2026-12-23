@@ -215,12 +215,14 @@ public sealed class GroupsTests : IDisposable
         //     Lo mismo desde la lista de equipos: el grupo y luego qué añadir; el código del móvil es el del propio servidor.
         Id(win, "AddDeviceButton").AsButton().Invoke();
         var add = Anywhere("AddDeviceWindow");
-        Id(add, "AddDeviceGroup").AsComboBox().Select(_name);
+        var group = Id(add, "AddDeviceGroup").AsComboBox();
+        group.Select(_name);
+        group.Collapse();   // Left open, it eats the next click. / Abierta, se come el siguiente clic.
         Until(() => Id(add, "DownloadAgentButton").IsEnabled, "the Windows agent offered");
         Shot("add-windows");
-        Id(add, "AddLinux").AsRadioButton().Click();
+        Id(add, "AddLinux").AsRadioButton().IsChecked = true;
         Until(() => Id(add, "LinuxCommandBox").AsTextBox().Text.Contains("meshinstall.sh"), "the Linux command");
-        Id(add, "AddAndroid").AsRadioButton().Click();
+        Id(add, "AddAndroid").AsRadioButton().IsChecked = true;
         Id(add, "AndroidQr");
         await using (var s = await Server())
         {
@@ -228,7 +230,7 @@ public sealed class GroupsTests : IDisposable
             Until(() => Id(add, "AndroidLinkBox").AsTextBox().Text == link, "the phone's link", () => Id(add, "AndroidLinkBox").AsTextBox().Text);
         }
         Shot("add-android");
-        Id(add, "AddLink").AsRadioButton().Click();
+        Id(add, "AddLink").AsRadioButton().IsChecked = true;
         Id(add, "CreateInviteButton").AsButton().Invoke();
         Until(() => Id(add, "InviteLinkBox").AsTextBox().Text.Contains("/agentinvite?c="), "the link to send", () => Id(add, "InviteLinkBox").AsTextBox().Text);
         Shot("add-link");
