@@ -88,10 +88,25 @@ official website and `meshctrl`, so it works with **any** MeshCentral installati
   version that actually runs.
 - **English and Spanish** interface, following the Windows language.
 
-The goal is everything the MeshCentral website does, plus MeshCentral Router. Under way: a winget package (submitted to
-Microsoft, awaiting review); then session recordings — see [the plan](docs/PLAN.md).
+The goal is everything the MeshCentral website does, plus MeshCentral Router. What is done
+and what is left is in [the plan](docs/PLAN.md).
 
 ### Install
+
+**With winget:** in a terminal, to install it for your Windows account (no administrator):
+
+```powershell
+winget install Nebur692.MeshCentralClient
+```
+
+And to update it:
+
+```powershell
+winget upgrade Nebur692.MeshCentralClient
+```
+
+Microsoft reviews each version before it reaches winget, so the newest one may take a while to appear there. The app
+also offers the new version itself as soon as it is published.
 
 **With the installer:** download `MeshCentralClient-Setup.exe` from the latest [release](https://github.com/Nebur692/meshcentral-windows-client/releases/latest)
 and run it. By default it installs for your Windows account only (no administrator); on its first page you can choose
@@ -108,9 +123,6 @@ folder of yours (not Program Files) so it can update itself.
 Windows 10 (1809 or newer) or Windows 11, 64-bit. Releases are not signed yet, so Windows SmartScreen may say
 "Windows protected your PC": choose **More info → Run anyway**. Each file has its `.sha256` fingerprint next to it in the
 release to check it.
-
-**winget:** a package (`Nebur692.MeshCentralClient`) has been submitted to Microsoft and is awaiting review; this
-section will say how to use it once it is accepted.
 
 [Privacy policy](docs/PRIVACY.md): what the app connects to, and nothing else; no telemetry.
 
@@ -215,10 +227,25 @@ web oficial y `meshctrl`, así que funciona con **cualquier** instalación de Me
   versión que de verdad corre.
 - Interfaz en **inglés y español**, según el idioma de Windows.
 
-La meta es todo lo que hace la web de MeshCentral, más MeshCentral Router. En marcha: el paquete de winget (enviado a
-Microsoft, pendiente de revisión); después, las grabaciones de sesiones. Está en [el plan](docs/PLAN.md).
+La meta es todo lo que hace la web de MeshCentral, más MeshCentral Router. Lo hecho y lo
+que falta está en [el plan](docs/PLAN.md).
 
 ### Instalar
+
+**Con winget:** en un terminal, para instalarla en tu cuenta de Windows (sin administrador):
+
+```powershell
+winget install Nebur692.MeshCentralClient
+```
+
+Y para actualizarla:
+
+```powershell
+winget upgrade Nebur692.MeshCentralClient
+```
+
+Microsoft revisa cada versión antes de que llegue a winget, así que la más nueva puede tardar en aparecer allí. La app
+también ofrece ella misma la versión nueva en cuanto se publica.
 
 **Con el instalador:** descarga `MeshCentralClient-Setup.exe` de la última [versión publicada](https://github.com/Nebur692/meshcentral-windows-client/releases/latest)
 y ábrelo. Por defecto instala solo para tu cuenta de Windows (sin administrador); en su primera página puedes elegir
@@ -235,9 +262,6 @@ carpeta tuya (no en Archivos de programa) para que pueda actualizarse sola.
 Windows 10 (1809 o más nuevo) o Windows 11, de 64 bits. Las versiones aún no van firmadas, así que SmartScreen de
 Windows puede decir «Windows protegió su PC»: pulsa **Más información → Ejecutar de todas formas**. Cada fichero lleva
 al lado, en la versión publicada, su huella `.sha256` para comprobarlo.
-
-**winget:** se ha enviado a Microsoft un paquete (`Nebur692.MeshCentralClient`) y está pendiente de revisión; aquí
-se dirá cómo usarlo cuando lo acepten.
 
 [Política de privacidad](docs/PRIVACY.md): a qué se conecta la app, y a nada más; sin telemetría.
 
